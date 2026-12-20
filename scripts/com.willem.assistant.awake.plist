@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Modèle : __PROJECT_DIR__ est remplacé par scripts/install_launchd.sh -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.willem.assistant.awake</string>
+
+    <!-- Mac éveillé de 6h41 à 17h45 en semaine, pour que les routines planifiées puissent tourner.
+         Lancé à 6h41, ou au réveil si le Mac dormait : caffeinate jusqu'à 17h45 seulement, rien le
+         week-end. caffeinate -i empêche la veille du système, pas celle de l'écran ; capot fermé sans écran
+         externe, le Mac s'endort quand même. Commandes écrites ici, pas dans un script : launchd n'a pas le droit
+         de lire un fichier du Bureau avec /bin/sh. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>[ "$(date +%u)" -le 5 ] || exit 0; end=$(date -j -f %H:%M:%S 17:45:00 +%s); now=$(date +%s); [ "$end" -gt "$now" ] || exit 0; exec /usr/bin/caffeinate -i -t $((end - now))</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>41</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>41</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>41</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>41</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>41</integer></dict>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>__PROJECT_DIR__/logs/launchd.awake.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__PROJECT_DIR__/logs/launchd.awake.err.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

@@ -1,0 +1,18 @@
+# Copier ce fichier en config/profile.toml (ignoré par git) et l'adapter.
+# Aucune donnée réelle n'est fournie ici.
+
+[owner]
+name = "Alex Doe"
+# Contexte injecté dans le prompt système du briefing. Rester factuel et générique.
+context = """
+Alex Doe uses this assistant to keep work and personal items separate.
+Classify each item by topic, not only by the account that received it.
+"""
+
+[briefing]
+# Sections affichées après le Top 3 et l'agenda. Une section vide est omise.
+sections = ["Work", "Personal"]
+
+[coffre]
+# Étiquettes de tâches retenues dans l'extrait du coffre (optionnel).
+people = ["alex", "sam"]

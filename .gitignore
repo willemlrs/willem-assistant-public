@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+credentials/
+logs/
+briefings/
+state/
+config/accounts.toml
+config/profile.toml
+.pytest_cache/
+.DS_Store

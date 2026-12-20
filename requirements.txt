@@ -1,0 +1,21 @@
+# --- IA ---
+anthropic>=1.8,<2
+
+# --- Notion (API 2025-09-03 : bases -> data sources) ---
+notion-client>=3.1,<4
+
+# --- Google Workspace (Gmail + Calendar) ---
+google-api-python-client>=2.200,<3
+google-auth>=2.58,<3
+google-auth-oauthlib>=1.4,<2
+google-auth-httplib2>=0.4,<1
+
+# --- Microsoft (Outlook / Microsoft 365 via Graph) ---
+msal>=1.39,<2
+httpx>=0.28,<1
+
+# --- Configuration ---
+python-dotenv>=1.2,<2
+
+# --- Tests ---
+pytest>=8,<10

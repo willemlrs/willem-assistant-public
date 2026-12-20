@@ -1,0 +1,31 @@
+# Comptes lus chaque jour par willem-assistant.
+# Copier ce fichier en config/accounts.toml puis déclarer un bloc [[accounts]] par adresse.
+#
+#   label        clé technique UNIQUE (minuscules, chiffres, - ou _), utilisée pour la connexion :
+#                python main.py --auth travail. Ce n'est pas le nom affiché.
+#   display      nom lisible dans le briefing, ex. « Work · support »
+#   sphere       work, events, perso ou school
+#   provider     google (Gmail / Google Workspace) ou microsoft (Outlook / Microsoft 365)
+#   email        adresse du compte (vérifiée lors de la connexion)
+#   mail         lire les e-mails de ce compte (défaut : true)
+#   calendar     lire l'agenda de ce compte (défaut : true)
+#   calendar_ids Google uniquement : agendas à lire (défaut : ["primary"])
+
+[[accounts]]
+label = "travail"
+display = "Work"
+sphere = "work"
+provider = "google"
+email = "alex@example.com"
+
+[[accounts]]
+label = "perso"
+provider = "google"
+email = "alex@example.com"
+calendar = false
+
+[[accounts]]
+label = "outlook"
+provider = "microsoft"
+email = "alex.outlook@example.com"
+calendar = false
