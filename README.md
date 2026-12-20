@@ -104,8 +104,7 @@ scripts/install_launchd.sh
 
 This is a personal tool, not a product. It expects a Notion workspace with the pages named in `.env.example`, and it is written for one person's local machine.
 
-The private version also automated LinkedIn reads. That part is excluded from this public version.
-
+The private version also had a LinkedIn module, not included here
 ## License
 
 MIT. See `LICENSE`.
