@@ -83,18 +83,18 @@ def test_any_failed_step_of_a_routine_is_reported(no_real_alerts):
 
 
 def test_coffre_update_failure_is_reported(no_real_alerts, tmp_path, monkeypatch):
-    from workflows import geste_coffre
+    from workflows import project_coffre
 
     posted, _ = no_real_alerts
-    monkeypatch.delenv("GESTE_COFFRE_DIR", raising=False)
+    monkeypatch.delenv("PROJECT_COFFRE_DIR", raising=False)
     (tmp_path / "copie" / ".git").mkdir(parents=True)
 
     def fail(args):
-        raise geste_coffre.GesteCoffreError("fatal: unable to access 'https://github.com/…'")
+        raise project_coffre.ProjectCoffreError("fatal: unable to access 'https://github.com/…'")
 
-    monkeypatch.setattr(geste_coffre, "_run", fail)
+    monkeypatch.setattr(project_coffre, "_run", fail)
     alerts.start("morning", dry_run=False)
-    path, note = geste_coffre.ensure_coffre(tmp_path / "copie")
+    path, note = project_coffre.ensure_coffre(tmp_path / "copie")
     assert note.startswith("Copie locale non rafraîchie")
     assert "Briefing du matin ÉCHEC : mise à jour du clone du coffre en échec" in _text(posted[0])
 

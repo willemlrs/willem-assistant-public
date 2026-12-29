@@ -30,8 +30,8 @@ def test_accounts_file_is_parsed_and_validated(tmp_path):
         '[[accounts]]\nlabel = "Work"\nprovider = "google"\nemail = "alex@example.com"\n'
         '[[accounts]]\nlabel = "outlook"\nprovider = "microsoft"\nemail = "alex@example.com"\ncalendar = false\n'
     )
-    equitx, outlook = load_accounts(path)
-    assert (equitx.label, equitx.email, equitx.calendar_ids) == ("work", "alex@example.com", ["primary"])
+    work, outlook = load_accounts(path)
+    assert (work.label, work.email, work.calendar_ids) == ("work", "alex@example.com", ["primary"])
     assert outlook.provider == "microsoft" and not outlook.calendar
 
 

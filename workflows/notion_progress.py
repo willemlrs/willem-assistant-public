@@ -60,7 +60,7 @@ def insert_section(markdown: str, section: str) -> str:
 
 
 def _capture(notion: WillemNotionClient, day: date) -> Dict[str, Any]:
-    items = _equitx_items(_index(notion.list_workspace()), _private_roots(notion))
+    items = _workspace_items(_index(notion.list_workspace()), _private_roots(notion))
     return {"day": day.isoformat(), "scope": SCOPE, "items": items}
 
 
@@ -99,7 +99,7 @@ def _private_roots(notion: WillemNotionClient) -> set[str]:
     return roots
 
 
-def _equitx_items(items: Sequence[Dict[str, str]], roots: set[str]) -> List[Dict[str, str]]:
+def _workspace_items(items: Sequence[Dict[str, str]], roots: set[str]) -> List[Dict[str, str]]:
     private = set(roots)
     changed = True
     while changed:

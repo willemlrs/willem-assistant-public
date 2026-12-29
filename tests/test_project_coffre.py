@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from core.notion_client import PageBlock, PageContent
-from workflows.geste_coffre import GesteCoffreError, ensure_coffre, read_geste, render
+from workflows.project_coffre import ProjectCoffreError, ensure_coffre, read_project, render
 
 TODAY = date(2026, 10, 20)
 
@@ -105,13 +105,13 @@ def test_notion_page_is_used_when_the_coffre_is_missing():
     class FakeNotion:
         def search_by_title(self, title):
             assert title == "Project"
-            return [{"id": "geste", "parent": {"type": "workspace"}}]
+            return [{"id": "project", "parent": {"type": "workspace"}}]
 
         def read_page(self, page_id):
-            assert page_id == "geste"
-            return PageContent("geste", "Project", None, [PageBlock("b", "paragraph", "Call Jordan déplacé au 27/10.")])
+            assert page_id == "project"
+            return PageContent("project", "Project", None, [PageBlock("b", "paragraph", "Call Jordan déplacé au 27/10.")])
 
-    text = read_geste(TODAY, FakeNotion(), root=__import__("pathlib").Path("/chemin/qui/nexiste/pas"))
+    text = read_project(TODAY, FakeNotion(), root=__import__("pathlib").Path("/chemin/qui/nexiste/pas"))
 
     assert text.startswith("Source : page Notion « Project »")
     assert "déplacé au 27/10" in text
@@ -119,8 +119,8 @@ def test_notion_page_is_used_when_the_coffre_is_missing():
 
 def test_missing_coffre_and_notion_raise():
     try:
-        read_geste(TODAY, None, root=__import__("pathlib").Path("/chemin/qui/nexiste/pas"))
-    except GesteCoffreError as exc:
+        read_project(TODAY, None, root=__import__("pathlib").Path("/chemin/qui/nexiste/pas"))
+    except ProjectCoffreError as exc:
         assert "introuvable" in str(exc)
     else:
         raise AssertionError("une erreur était attendue")
@@ -134,7 +134,7 @@ def _git(cwd, *args):
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git absent")
 def test_shallow_copy_is_realigned_on_origin_main_even_when_it_diverged(tmp_path, monkeypatch):
-    monkeypatch.delenv("GESTE_COFFRE_DIR", raising=False)
+    monkeypatch.delenv("PROJECT_COFFRE_DIR", raising=False)
     origin = tmp_path / "origin"
     origin.mkdir()
     _git(origin, "init", "-q", "-b", "main")

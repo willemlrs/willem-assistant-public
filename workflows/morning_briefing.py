@@ -24,7 +24,7 @@ from core.triage import is_security_alert
 from workflows import briefing_edits, commitments, questions
 from workflows.activity import close_done_entries, gather
 from workflows.common import attempt as _attempt
-from workflows.geste_coffre import read_geste
+from workflows.project_coffre import read_project
 from workflows.notion_progress import Progress, insert_section, record as record_notion
 
 logger = logging.getLogger("willem.morning")
@@ -140,7 +140,7 @@ def run(day: Optional[date] = None, *, dry_run: bool = False) -> MorningResult:
 
     events = "\n".join(f"- {e.summary_line()}" for e in _collect_events(accounts, day, warnings))
     emails = "\n".join(f"- {m.summary_line()}" for m in _collect_unread(accounts, now, warnings))
-    geste = _attempt("Coffre Project", lambda: read_geste(day, notion), warnings) or ""
+    project = _attempt("Coffre Project", lambda: read_project(day, notion), warnings) or ""
 
     briefing = None
     if engine is not None:
@@ -150,14 +150,14 @@ def run(day: Optional[date] = None, *, dry_run: bool = False) -> MorningResult:
                 today=day, rules=rules, events=events, tasks=tasks, inbox=inbox, emails=emails,
                 objectives=activity.objectives_text(), activity=activity.briefing_text(),
                 memory=activity.memory, corrections=corrections, progress=progress.prompt,
-                geste=geste, warnings=warnings,
+                project=project, warnings=warnings,
             ),
             ai_warnings,
         )
     if briefing is None:
         briefing = build_fallback_briefing(
             today=day, events=events, tasks=tasks, inbox=inbox, emails=emails, warnings=warnings,
-            geste=geste,
+            project=project,
             error=ai_warnings[0] if ai_warnings else None,
         )
     warnings.extend(ai_warnings)

@@ -91,8 +91,8 @@ def classify(exc: BaseException, step: str = "") -> Alert:
         label = found.group(1) if found else "<compte>"
         kind = "Google" if isinstance(exc, GoogleAuthError) else "Microsoft"
         return Alert(f"auth:{label}", f"jeton {kind} expiré ou révoqué ({label})", f"lancer python main.py --auth {label}")
-    if type(exc).__name__ == "GesteCoffreError":
-        return Alert("geste-coffre", f"coffre Project illisible : {message}",
+    if type(exc).__name__ == "ProjectCoffreError":
+        return Alert("project-coffre", f"coffre Project illisible : {message}",
                      "vérifier `gh auth status` et le réseau, puis relancer la routine")
     if isinstance(exc, NotionAssistantError):
         return Alert("notion", message, f"vérifier NOTION_TOKEN et les droits de l'intégration ; détails dans {LOGS}")

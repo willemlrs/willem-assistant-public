@@ -21,7 +21,7 @@ from core import alerts, settings
 from core.profile import load_profile
 from core.notion_client import NotionAssistantError, WillemNotionClient
 
-logger = logging.getLogger("willem.geste")
+logger = logging.getLogger("willem.project")
 
 CACHE = "state/project-coffre"
 
@@ -51,7 +51,7 @@ _ISO = re.compile(r"(\d{4}-\d{2}-\d{2})")
 _DECISION = re.compile(r"\*\*Décision\*\*\s*:?\s*(.+)")
 
 
-class GesteCoffreError(Exception):
+class ProjectCoffreError(Exception):
     """Dépôt et page Notion « Project » illisibles."""
 
 
@@ -81,7 +81,7 @@ class Note:
             return None
 
 
-def read_geste(
+def read_project(
     today: date,
     notion: Optional[WillemNotionClient] = None,
     *,
@@ -99,7 +99,7 @@ def read_geste(
             logger.info("Coffre Project lu (%d caractères).", len(text))
             return text
         reasons.append("coffre sans tâche ni note récente")
-    except GesteCoffreError as exc:
+    except ProjectCoffreError as exc:
         reasons.append(str(exc))
     if notion is not None:
         try:
@@ -111,40 +111,40 @@ def read_geste(
                 logger.info("Page Notion Project lue (%d caractères).", len(text))
                 return text
             reasons.append("page Notion « Project » vide")
-    raise GesteCoffreError(" ; ".join(reasons) or "coffre illisible")
+    raise ProjectCoffreError(" ; ".join(reasons) or "coffre illisible")
 
 
 def ensure_coffre(dest: Path) -> tuple[Path, str]:
     """Dossier du coffre, et une note si la mise à jour a échoué.
 
-    `GESTE_COFFRE_DIR` force un dossier déjà en place. Sinon on clone dans `dest` (`--depth 1`),
+    `PROJECT_COFFRE_DIR` force un dossier déjà en place. Sinon on clone dans `dest` (`--depth 1`),
     puis on aligne la copie sur `origin/main` : `fetch` puis `reset --hard`, sur tout le dépôt,
     `.notion-sync/` compris. La copie est en lecture seule, rien n'y est à préserver ; un `pull --ff-only`
     sur un clone superficiel finit par ne plus pouvoir avancer. Une copie déjà là est lue même si
     la mise à jour échoue.
     """
-    override = os.getenv("GESTE_COFFRE_DIR", "").strip()
+    override = os.getenv("PROJECT_COFFRE_DIR", "").strip()
     if override:
         path = Path(override).expanduser()
         if not path.is_dir():
-            raise GesteCoffreError(f"{path} introuvable")
+            raise ProjectCoffreError(f"{path} introuvable")
         return path, ""
     if not (dest / ".git").is_dir():
         if dest.exists() and any(dest.iterdir()):
-            raise GesteCoffreError(f"{dest} existe sans dépôt git")
+            raise ProjectCoffreError(f"{dest} existe sans dépôt git")
         dest.parent.mkdir(parents=True, exist_ok=True)
         repo = coffre_repo()
         if not repo:
-            raise GesteCoffreError("PROJECT_COFFRE_REPO absent : coffre non configuré")
+            raise ProjectCoffreError("PROJECT_COFFRE_REPO absent : coffre non configuré")
         _run(["gh", "repo", "clone", repo, str(dest), "--", "--depth", "1"])
         return dest, ""
     try:
         _run(["git", "-C", str(dest), "fetch", "--depth", "1", "origin", "main"])
         _run(["git", "-C", str(dest), "reset", "--hard", "origin/main"])
-    except GesteCoffreError as exc:
+    except ProjectCoffreError as exc:
         logger.warning("Coffre Project non mis à jour : %s", exc)
         alerts.post(alerts.Alert(
-            "geste-coffre-update", f"mise à jour du clone du coffre en échec : {str(exc)[:300]}",
+            "project-coffre-update", f"mise à jour du clone du coffre en échec : {str(exc)[:300]}",
             "vérifier `gh auth status` et le réseau ; en attendant, le briefing lit la copie locale",
         ))
         return dest, f"Copie locale non rafraîchie ({exc})."
@@ -154,7 +154,7 @@ def ensure_coffre(dest: Path) -> tuple[Path, str]:
 def render(root: Path, today: date, *, note: str = "") -> str:
     """Extrait lisible par le briefing. Chaîne vide si le dossier n'a rien d'utile."""
     if not root.is_dir():
-        raise GesteCoffreError(f"{root} introuvable")
+        raise ProjectCoffreError(f"{root} introuvable")
     notes = list(_notes(root))
     tasks = _dedupe(task for note in notes for task in _tasks(note))
     horizon = today + timedelta(days=HORIZON_DAYS)
@@ -194,7 +194,7 @@ def render_notion(notion: WillemNotionClient) -> str:
     """Secours : le texte de la page Notion « Project », pas ses bases."""
     pages = notion.search_by_title("Project")
     if not pages:
-        raise GesteCoffreError("page Notion « Project » introuvable")
+        raise ProjectCoffreError("page Notion « Project » introuvable")
     page = next((item for item in pages if (item.get("parent") or {}).get("type") == "workspace"), pages[0])
     text = notion.read_page(page["id"]).to_text().strip()
     if not text:
@@ -206,10 +206,10 @@ def _run(args: Sequence[str]) -> None:
     try:
         result = subprocess.run(args, check=False, capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise GesteCoffreError(str(exc).splitlines()[0]) from exc
+        raise ProjectCoffreError(str(exc).splitlines()[0]) from exc
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "échec").strip().splitlines()
-        raise GesteCoffreError(detail[-1][:300] if detail else "échec")
+        raise ProjectCoffreError(detail[-1][:300] if detail else "échec")
 
 
 def _notes(root: Path) -> Iterable[Note]:

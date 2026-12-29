@@ -91,7 +91,7 @@ def wired(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(morning_briefing.providers, "mail_provider", lambda a, dry_run=False: FakeMail(a.label))
     monkeypatch.setattr(morning_briefing.AIEngine, "from_env", classmethod(lambda cls: state["ai"]))
-    monkeypatch.setattr(morning_briefing, "read_geste", lambda today, notion=None: "")
+    monkeypatch.setattr(morning_briefing, "read_project", lambda today, notion=None: "")
     return state
 
 
@@ -193,7 +193,7 @@ def test_wrong_weekdays_are_rewritten_before_publication(wired):
     assert "Dimanche 06/10" not in text
 
 
-def test_new_equitx_page_is_seen_and_private_pages_are_not(wired, tmp_path):
+def test_new_workspace_page_is_seen_and_private_pages_are_not(wired, tmp_path):
     morning_briefing.run(DAY, dry_run=True)
     folder = tmp_path / "state" / "notion-snapshots"
     (folder / f"{DAY.isoformat()}.json").rename(folder / "2026-09-24.json")
@@ -219,10 +219,10 @@ def test_new_equitx_page_is_seen_and_private_pages_are_not(wired, tmp_path):
     assert "inbox" not in ids and "rules" not in ids and "briefings" not in ids
 
 
-def test_geste_coffre_reaches_the_briefing(wired, monkeypatch):
-    monkeypatch.setattr(morning_briefing, "read_geste", lambda today, notion=None: "Call Jordan déplacé au 27/10.")
+def test_project_coffre_reaches_the_briefing(wired, monkeypatch):
+    monkeypatch.setattr(morning_briefing, "read_project", lambda today, notion=None: "Call Jordan déplacé au 27/10.")
     morning_briefing.run(DAY, dry_run=True)
-    assert wired["ai"].received["geste"] == "Call Jordan déplacé au 27/10."
+    assert wired["ai"].received["project"] == "Call Jordan déplacé au 27/10."
 
 
 def test_morning_prompt_uses_the_example_profile_sections():

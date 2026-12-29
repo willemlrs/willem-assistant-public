@@ -300,7 +300,7 @@ class AIEngine:
         memory: str = "",
         corrections: str = "",
         progress: str = "",
-        geste: str = "",
+        project: str = "",
         warnings: Sequence[str] = (),
     ) -> Briefing:
         user = "\n\n".join(
@@ -309,7 +309,7 @@ class AIEngine:
                 f"# Calendrier des jours (déjà calculé : recopie le jour, ne le recalcule pas)\n{upcoming_calendar(today)}",
                 f"# Corrections sur les briefings précédents (elles l'emportent sur tout le reste)\n{corrections or '(aucune)'}",
                 f"# Mémoire de l'assistant (contexte long terme : projets, personnes, décisions)\n{memory or '(vide)'}",
-                f"# Coffre projet (lu ce matin)\n{geste or '(non lu)'}",
+                f"# Coffre projet (lu ce matin)\n{project or '(non lu)'}",
                 f"# Ce qui a déjà été fait (e-mails envoyés : date, destinataire, objet, extrait)\n{activity or '(rien de connu)'}",
                 f"# Mouvement dans l'espace Notion depuis le relevé précédent\n{progress or '(pas de relevé)'}\n"
                 "Ce mouvement est ajouté au briefing automatiquement : ne réécris pas la section « Depuis hier ». ",
@@ -348,7 +348,7 @@ def build_fallback_briefing(
     emails: str = "",
     warnings: Sequence[str] = (),
     error: Optional[str] = None,
-    geste: str = "",
+    project: str = "",
 ) -> Briefing:
     """Briefing brut, sans IA, pour que le récap arrive même si Claude est indisponible."""
     sections = []
@@ -358,8 +358,8 @@ def build_fallback_briefing(
     if emails:
         sections.append(f"## E-mails non lus (24 h)\n{emails}")
     sections.append(f"## Tâches et relances\n{tasks or '- (aucune)'}")
-    if geste:
-        sections.append(f"## Projet\n{geste}")
+    if project:
+        sections.append(f"## Projet\n{project}")
     if inbox:
         sections.append(f"## Inbox à trier\n{inbox}")
     if warnings:
